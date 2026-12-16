@@ -1,48 +1,32 @@
-
 class CheckoutPage {
+  constructor(page) {
+    this.page = page;
+    this.firstName = page.locator('[data-test="firstName"]');
+    this.lastName = page.locator('[data-test="lastName"]');
+    this.postalCode = page.locator('[data-test="postalCode"]');
+    this.continueButton = page.locator('[data-test="continue"]');
+    this.finishButton = page.locator('[data-test="finish"]');
 
-    constructor(page) {
-        this.page = page;
+    this.overviewItems = page.locator('.cart_item');
+    this.overviewItemNames = page.locator('.inventory_item_name');
+    this.totalLabel = page.locator('.summary_total_label');
 
-        // Checkout information locators
-        this.firstName = page.locator('#first-name');
-        this.lastName = page.locator('#last-name');
-        this.postalCode = page.locator('#postal-code');
+    this.completeHeader = page.locator('.complete-header');
+    this.completeText = page.locator('.complete-text');
+  }
 
-        this.continueButton = page.locator('#continue');
+  async enterCustomerInformation(first, last, zip) {
+    await this.firstName.fill(first);
+    await this.lastName.fill(last);
+    await this.postalCode.fill(zip);
+  }
 
-        // Checkout overview
-        this.finishButton = page.locator('#finish');
+  async clickContinue() {
+    await this.continueButton.click();
+  }
 
-        // Order confirmation
-        this.completeHeader = page.locator('.complete-header');
-        this.completeText = page.locator('.complete-text');
-    }
-
-    // Enter customer information
-    async enterCustomerInformation(first, last, postal) {
-
-        await this.firstName.fill(first);
-        await this.lastName.fill(last);
-        await this.postalCode.fill(postal);
-
-    }
-
-    // Continue to order overview
-    async clickContinue() {
-        await this.continueButton.click();
-    }
-
-    // Finish order
-    async finishOrder() {
-        await this.finishButton.click();
-    }
-
-    // Get confirmation message
-    async getConfirmationMessage() {
-        return await this.completeHeader.textContent();
-    }
-
+  async finishOrder() {
+    await this.finishButton.click();
+  }
 }
-
 module.exports = CheckoutPage;

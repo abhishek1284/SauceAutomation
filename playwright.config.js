@@ -1,41 +1,28 @@
+const { defineConfig, devices } = require('@playwright/test');
 
-// @ts-check
-import { defineConfig, devices } from '@playwright/test';
-
-export default defineConfig({
-
+module.exports = defineConfig({
   testDir: './tests',
+  timeout: 30_000,
+  expect: { timeout: 10_000 },
 
-  // Run tests sequentially
-  fullyParallel: false,
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,          // fail if test.only is left in code
+  retries: process.env.CI ? 2 : 0,       // retry flaky runs on CI only
+  workers: process.env.CI ? 1 : undefined,
 
-  // Use only one worker
-  workers: 1,
-
-  // No retries
-  retries: 0,
-
-  // HTML report
-  reporter: 'html',
+  reporter: process.env.CI
+    ? [['list'], ['html', { open: 'never' }]]
+    : 'html',
 
   use: {
-    baseURL: 'https://www.saucedemo.com/',
-
-    // Show browser
-    headless: false,
-
-    screenshot: 'only-on-failure',
+    baseURL: 'https://www.saucedemo.com',
+    headless: true,                      // required in CI
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
 
-  // Run only Chromium
   projects: [
-    {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-      },
-    },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   ],
-
 });

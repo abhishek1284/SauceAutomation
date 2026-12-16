@@ -8,33 +8,29 @@ const CheckoutPage = require('../pages/CheckoutPage');
 
 test('Verify complete checkout process successfully', async ({ page }) => {
 
-    // Create page objects
+    // Initialize Page Objects
     const loginPage = new LoginPage(page);
     const inventoryPage = new InventoryPage(page);
     const cartPage = new CartPage(page);
     const checkoutPage = new CheckoutPage(page);
 
-    // STEP 1: Open SauceDemo
+    // STEP 1: Open website
     await loginPage.openWebsite();
-
-    await page.waitForTimeout(2000);
 
     // STEP 2: Login
     await loginPage.login('standard_user', 'secret_sauce');
-
-    await page.waitForTimeout(3000);
 
     await expect(page).toHaveURL(/inventory.html/);
 
     // STEP 3: Add product to cart
     await inventoryPage.addProductToCart('Sauce Labs Backpack');
 
-    await page.waitForTimeout(2000);
+    // Verify cart badge
+    await expect(page.locator('.shopping_cart_badge'))
+        .toHaveText('1');
 
     // STEP 4: Open shopping cart
     await inventoryPage.openCart();
-
-    await page.waitForTimeout(2000);
 
     await expect(page).toHaveURL(/cart.html/);
 
@@ -44,12 +40,8 @@ test('Verify complete checkout process successfully', async ({ page }) => {
     await expect(page.locator('.inventory_item_name'))
         .toHaveText('Sauce Labs Backpack');
 
-    await page.waitForTimeout(2000);
-
     // STEP 6: Click checkout
     await cartPage.clickCheckout();
-
-    await page.waitForTimeout(2000);
 
     await expect(page).toHaveURL(/checkout-step-one.html/);
 
@@ -60,12 +52,8 @@ test('Verify complete checkout process successfully', async ({ page }) => {
         '44600'
     );
 
-    await page.waitForTimeout(2000);
-
     // STEP 8: Continue to overview
     await checkoutPage.clickContinue();
-
-    await page.waitForTimeout(3000);
 
     await expect(page).toHaveURL(/checkout-step-two.html/);
 
@@ -78,14 +66,10 @@ test('Verify complete checkout process successfully', async ({ page }) => {
     await expect(page.locator('.summary_total_label'))
         .toBeVisible();
 
-    await page.waitForTimeout(3000);
-
     // STEP 10: Finish order
     await checkoutPage.finishOrder();
 
-    await page.waitForTimeout(3000);
-
-    // STEP 11: Verify successful checkout
+    // STEP 11: Verify order confirmation
     await expect(page).toHaveURL(/checkout-complete.html/);
 
     await expect(checkoutPage.completeHeader)
@@ -93,8 +77,4 @@ test('Verify complete checkout process successfully', async ({ page }) => {
 
     await expect(checkoutPage.completeText)
         .toContainText('Your order has been dispatched');
-
-    // Keep confirmation screen visible
-    await page.waitForTimeout(3000);
-
 });
